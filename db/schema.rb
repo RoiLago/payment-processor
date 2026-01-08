@@ -33,6 +33,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_01_08_100348) do
     t.datetime "updated_at", null: false
     t.decimal "fee", precision: 10, scale: 2
     t.index ["external_id"], name: "index_orders_on_external_id", unique: true
+    t.index ["merchant_id", "order_date"], name: "index_orders_on_merchant_id_and_order_date"
     t.index ["merchant_id", "payment_id", "order_date"], name: "index_orders_on_merchant_id_and_payment_id_and_order_date"
     t.index ["merchant_id"], name: "index_orders_on_merchant_id"
     t.index ["payment_id"], name: "index_orders_on_payment_id"
@@ -42,6 +43,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_01_08_100348) do
     t.integer "merchant_id", null: false
     t.string "reference", null: false
     t.decimal "amount", precision: 10, scale: 2, null: false
+    t.date "order_date_for_payment", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["merchant_id"], name: "index_payments_on_merchant_id"
@@ -56,7 +58,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_01_08_100348) do
     t.decimal "amount", precision: 10, scale: 2, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["merchant_id", "frequency", "period_start"], name: "idx_on_merchant_id_frequency_period_start_f68c47322b"
+    t.index ["merchant_id", "frequency", "period_start", "period_end"], name: "idx_on_merchant_id_frequency_period_start_period_en_8d647178e0", unique: true
     t.index ["merchant_id"], name: "index_periodic_fees_on_merchant_id"
   end
 

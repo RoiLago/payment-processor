@@ -10,7 +10,7 @@ RSpec.describe PaymentJob, type: :job do
       reference: "daily_merchant",
       email: "daily@example.com",
       live_on: Date.new(2023,1,1), # Sunday
-      disbursement_frequency: "DAILY",
+      disbursement_frequency: DisbursementFrequency::DAILY,
       minimum_monthly_fee: 0
     )
   end
@@ -21,7 +21,18 @@ RSpec.describe PaymentJob, type: :job do
       reference: "weekly_merchant",
       email: "weekly@example.com",
       live_on: Date.new(2023,11,01), # Wednesday
-      disbursement_frequency: "WEEKLY",
+      disbursement_frequency: DisbursementFrequency::WEEKLY,
+      minimum_monthly_fee: 0
+    )
+  end
+
+  let!(:inactive_merchant) do
+    Merchant.create!(
+      external_id: "inactive",
+      reference: "inactive_merchant",
+      email: "inactive@example.com",
+      live_on: Date.current,
+      disbursement_frequency: DisbursementFrequency::WEEKLY,
       minimum_monthly_fee: 0
     )
   end
@@ -45,7 +56,7 @@ RSpec.describe PaymentJob, type: :job do
   end
 
   let!(:paid_order) do
-    Payment.create!(merchant: daily_merchant, amount: 50)
+    Payment.create!(merchant: daily_merchant, amount: 50, order_date_for_payment: date)
     Order.create!(
       external_id: "o3",
       merchant: daily_merchant,
@@ -67,6 +78,9 @@ RSpec.describe PaymentJob, type: :job do
       weekly_payment = Payment.find_by(merchant: weekly_merchant)
       total_weekly_amount = unpaid_order2.amount
       expect(weekly_payment.amount).to eq(total_weekly_amount - FeeCalculator.calculate(total_weekly_amount))
+
+      inactive_payment = Payment.find_by(merchant: inactive_merchant)
+      expect(inactive_payment).to be_nil
     end
 
     it "assigns payment_id to all unpaid orders in the period" do
@@ -91,7 +105,7 @@ RSpec.describe PaymentJob, type: :job do
         reference: "empty_merchant",
         email: "empty@example.com",
         live_on: Date.new(2023,1,1),
-        disbursement_frequency: "DAILY",
+        disbursement_frequency: DisbursementFrequency::DAILY,
         minimum_monthly_fee: 0
       )
 

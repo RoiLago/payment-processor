@@ -34,7 +34,7 @@ puts "Merchants seeded!"
 puts "Seeding orders..."
 orders_csv_path = Rails.root.join("db", "orders.csv")
 orders_batch = []
-existing_order_ids = Order.pluck(:id).to_set
+existing_order_ids = Order.pluck(:external_id).to_set
 merchant_map = Merchant.pluck(:reference, :id).to_h
 
 CSV.foreach(orders_csv_path, headers: true, col_sep: ";") do |row|
@@ -48,20 +48,22 @@ CSV.foreach(orders_csv_path, headers: true, col_sep: ";") do |row|
   end
 
   amount = row["amount"].to_d
+  if amount <= 0
+    puts "Invalid order #{order_id}, amount is invalid"
+    next
+  end
+
   fee = FeeCalculator.calculate(amount)
   orders_batch << {
     external_id: order_id,
     merchant_id: merchant_id,
     amount: amount,
     fee: fee,
-    order_date: row["created_at"].to_date,
-    created_at: Time.now.utc,
-    updated_at: Time.now.utc
+    order_date: row["created_at"].to_date
   }
 
-
   if orders_batch.size >= BATCH_SIZE
-    Order.upsert_all(orders_batch, unique_by: :external_id)
+    Order.insert_all!(orders_batch)
     puts "Inserted #{BATCH_SIZE} orders..."
     orders_batch.clear
   end

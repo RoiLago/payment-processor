@@ -7,7 +7,7 @@ RSpec.describe Payment, type: :model do
       reference: "merchant_pay",
       email: "pay@example.com",
       live_on: Time.now.utc - 1.year,
-      disbursement_frequency: "DAILY",
+      disbursement_frequency: DisbursementFrequency::DAILY,
       minimum_monthly_fee: 10.0
     )
   end
@@ -19,6 +19,7 @@ RSpec.describe Payment, type: :model do
     Payment.create!(
       reference: "reference",
       amount: 12.34,
+      order_date_for_payment: Time.now.utc,
       merchant: merchant,
       orders: [ order1, order2 ]
     )
@@ -45,6 +46,11 @@ RSpec.describe Payment, type: :model do
 
     it "is invalid without amount" do
       payment.amount = nil
+      expect(payment).not_to be_valid
+    end
+
+    it "is invalid without amount" do
+      payment.order_date_for_payment = nil
       expect(payment).not_to be_valid
     end
   end

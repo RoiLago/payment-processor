@@ -7,7 +7,7 @@ RSpec.describe Merchant, type: :model do
       reference: "my_merchant",
       email: "merchant@example.com",
       live_on: Time.now.utc - 1.year,
-      disbursement_frequency: "DAILY",
+      disbursement_frequency: DisbursementFrequency::DAILY,
       minimum_monthly_fee: 10.0
     )
   end
@@ -16,7 +16,8 @@ RSpec.describe Merchant, type: :model do
     Payment.create!(
       merchant: merchant,
       reference: "PAY123",
-      amount: 100.0
+      amount: 100.0,
+      order_date_for_payment: Time.now.utc
     )
   end
 
@@ -61,7 +62,7 @@ RSpec.describe Merchant, type: :model do
     end
 
     it "is not valid for disbursement_frequency not included" do
-      merchant.disbursement_frequency = "MONTHLY"
+      merchant.disbursement_frequency = "RANDOM"
       expect(merchant).not_to be_valid
     end
   end

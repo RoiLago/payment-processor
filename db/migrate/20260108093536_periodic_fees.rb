@@ -9,7 +9,7 @@ class PeriodicFees < ActiveRecord::Migration[8.0]
 
       t.timestamps
 
-      t.index [ :merchant_id, :frequency, :period_start ]
+      t.index [ :merchant_id, :frequency, :period_start, :period_end ], unique: true
     end
   end
 end

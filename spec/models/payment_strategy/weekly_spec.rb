@@ -10,7 +10,7 @@ RSpec.describe PaymentStrategy::Weekly do
       reference: "weekly_merchant",
       email: "weekly@example.com",
       live_on: live_on,
-      disbursement_frequency: "WEEKLY",
+      disbursement_frequency: DisbursementFrequency::WEEKLY,
       minimum_monthly_fee: 0
     )
   end

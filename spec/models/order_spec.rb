@@ -7,7 +7,7 @@ RSpec.describe Order, type: :model do
       reference: "merchant_orders",
       email: "orders@example.com",
       live_on: Time.now.utc - 1.year,
-      disbursement_frequency: "DAILY",
+      disbursement_frequency: DisbursementFrequency::DAILY,
       minimum_monthly_fee: 10.0
     )
   end
@@ -17,7 +17,8 @@ RSpec.describe Order, type: :model do
       id: SecureRandom.uuid,
       reference: "reference",
       merchant: merchant,
-      amount: 100.0
+      amount: 100.0,
+      order_date_for_payment: Time.now.utc
     )
   end
 

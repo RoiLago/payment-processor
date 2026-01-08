@@ -12,7 +12,7 @@ RSpec.describe PaymentStrategy::Daily do
       reference: "daily_merchant",
       email: "daily@example.com",
       live_on: Date.new(2023,1,1),
-      disbursement_frequency: "DAILY",
+      disbursement_frequency: DisbursementFrequency::DAILY,
       minimum_monthly_fee: 0
     )
   end

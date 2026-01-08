@@ -11,7 +11,7 @@ RSpec.describe PaymentEligibility do
           reference: "M-DAILY",
           email: "daily@test.com",
           live_on: Date.new(2023, 11, 1),
-          disbursement_frequency: "DAILY",
+          disbursement_frequency: DisbursementFrequency::DAILY,
           minimum_monthly_fee: 0
         )
       end
@@ -31,7 +31,7 @@ RSpec.describe PaymentEligibility do
           reference: "M-WEEKLY",
           email: "weekly@test.com",
           live_on: Date.new(2023, 11, 7),
-          disbursement_frequency: "WEEKLY",
+          disbursement_frequency: DisbursementFrequency::WEEKLY,
           minimum_monthly_fee: 0
         )
       end

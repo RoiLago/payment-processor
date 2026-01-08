@@ -18,6 +18,7 @@ class InitializeTables < ActiveRecord::Migration[8.0]
       t.string :reference, null: false
       t.decimal :amount, precision: 10, scale: 2, null: false
       t.decimal :fee, precision: 10, scale: 2, null: false
+      t.date :order_date_for_payment, null: false
 
       t.timestamps
 
@@ -35,6 +36,7 @@ class InitializeTables < ActiveRecord::Migration[8.0]
 
       t.index :external_id, unique: true
       t.index [ :merchant_id, :payment_id, :order_date ], include: [ :amount, :fee ]
+      t.index [ :merchant_id, :order_date ], include: [ :fee ]
     end
   end
 end

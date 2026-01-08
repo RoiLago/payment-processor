@@ -18,9 +18,9 @@ class PaymentEligibility
 
   def strategy
     @strategy ||= case @merchant.disbursement_frequency
-                  when "DAILY"
+                  when DisbursementFrequency::DAILY
                     PaymentStrategy::Daily.new(@merchant, @date)
-                  when "WEEKLY"
+                  when DisbursementFrequency::WEEKLY
                     PaymentStrategy::Weekly.new(@merchant, @date)
                   else
                     Rails.logger.error "Unsupported payment frequency: #{@merchant.disbursement_frequency}"
