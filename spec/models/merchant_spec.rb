@@ -1,5 +1,3 @@
-# frozen_string_literal: true
-
 require "rails_helper"
 
 RSpec.describe Merchant, type: :model do
@@ -61,6 +59,11 @@ RSpec.describe Merchant, type: :model do
 
     it "is not valid without disbursement_frequency" do
       merchant.disbursement_frequency = nil
+      expect(merchant).not_to be_valid
+    end
+
+    it "is not valid for disbursement_frequency not included" do
+      merchant.disbursement_frequency = "MONTHLY"
       expect(merchant).not_to be_valid
     end
   end
