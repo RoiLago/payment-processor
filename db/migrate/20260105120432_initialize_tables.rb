@@ -16,14 +16,12 @@ class InitializeTables < ActiveRecord::Migration[8.0]
     create_table :payments do |t|
       t.references :merchant, null: false, foreign_key: true
       t.string :reference, null: false
-      t.date :paid_on, null: false
       t.decimal :amount, precision: 10, scale: 2, null: false
       t.decimal :fee, precision: 10, scale: 2, null: false
 
       t.timestamps
 
       t.index :reference, unique: true
-      t.index [ :merchant_id, :paid_on ]
     end
 
     create_table :orders do |t|
@@ -36,7 +34,7 @@ class InitializeTables < ActiveRecord::Migration[8.0]
       t.timestamps
 
       t.index :external_id, unique: true
-      t.index [ :merchant_id, :order_date ]
+      t.index [ :merchant_id, :payment_id, :order_date ], include: [ :amount, :fee ]
     end
   end
 end

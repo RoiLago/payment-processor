@@ -17,9 +17,7 @@ RSpec.describe Order, type: :model do
       id: SecureRandom.uuid,
       reference: "reference",
       merchant: merchant,
-      paid_on: Time.now.utc,
-      amount: 100.0,
-      fee: 5.0
+      amount: 100.0
     )
   end
 

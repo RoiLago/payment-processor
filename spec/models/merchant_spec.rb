@@ -16,9 +16,7 @@ RSpec.describe Merchant, type: :model do
     Payment.create!(
       merchant: merchant,
       reference: "PAY123",
-      paid_on: Time.now.utc,
-      amount: 100.0,
-      fee: 1.0
+      amount: 100.0
     )
   end
 

@@ -47,17 +47,21 @@ CSV.foreach(orders_csv_path, headers: true, col_sep: ";") do |row|
     next
   end
 
+  amount = row["amount"].to_d
+  fee = FeeCalculator.calculate(amount)
   orders_batch << {
     external_id: order_id,
     merchant_id: merchant_id,
-    amount: row["amount"].to_d,
+    amount: amount,
+    fee: fee,
     order_date: row["created_at"].to_date,
     created_at: Time.now.utc,
     updated_at: Time.now.utc
   }
 
+
   if orders_batch.size >= BATCH_SIZE
-    Order.insert_all!(orders_batch)
+    Order.upsert_all(orders_batch, unique_by: :external_id)
     puts "Inserted #{BATCH_SIZE} orders..."
     orders_batch.clear
   end

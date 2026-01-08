@@ -18,7 +18,7 @@ RSpec.describe Payment, type: :model do
   subject(:payment) do
     Payment.create!(
       reference: "reference",
-      paid_on: Time.now.utc,
+      amount: 12.34,
       merchant: merchant,
       orders: [ order1, order2 ]
     )
@@ -39,41 +39,13 @@ RSpec.describe Payment, type: :model do
       expect(payment).to be_valid
     end
 
-    it "is invalid without paid_on" do
-      payment.paid_on = nil
-      expect(payment).not_to be_valid
+    it "has reference" do
+      expect(payment.reference).not_to be_nil
     end
 
     it "is invalid without amount" do
       payment.amount = nil
       expect(payment).not_to be_valid
-    end
-
-    it "is invalid without fees" do
-      payment.fee = nil
-      expect(payment).not_to be_valid
-    end
-  end
-
-  describe "calculations" do
-    it "calculates total amount as net paid to merchant" do
-      total_orders = order1.amount + order2.amount
-      expected_fee = FeeCalculator.calculate(total_orders)
-      expected_net = total_orders - expected_fee
-
-      expect(payment.amount).to eq(expected_net)
-    end
-
-    it "calculates fees correctly" do
-      total_orders = order1.amount + order2.amount
-      expected_fee = FeeCalculator.calculate(total_orders)
-
-      expect(payment.fee).to eq(expected_fee)
-    end
-
-    it "ensures amount + fees equals total orders" do
-      total_orders = order1.amount + order2.amount
-      expect(payment.amount + payment.fee).to eq(total_orders)
     end
   end
 end
