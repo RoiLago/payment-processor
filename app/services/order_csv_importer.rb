@@ -30,7 +30,7 @@ class OrderCsvImporter
         next
       end
 
-      amount = row["amount"].to_d
+      amount = row["amount"].to_d.round(2)
       fee = FeeCalculator.calculate(amount)
 
       orders_batch << {

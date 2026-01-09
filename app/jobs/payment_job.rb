@@ -22,7 +22,7 @@ class PaymentJob
 
         total_amount = unpaid_orders.sum(:amount)
         total_fee = unpaid_orders.sum(:fee)
-        payable_amount = total_amount - total_fee
+        payable_amount = total_amount - total_fee.round(2)
         order_ids = unpaid_orders.pluck(:id)
 
         ActiveRecord::Base.transaction do
