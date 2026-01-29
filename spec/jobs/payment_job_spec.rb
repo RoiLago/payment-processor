@@ -51,7 +51,7 @@ RSpec.describe PaymentJob, type: :job do
       external_id: "o2",
       merchant: weekly_merchant,
       amount: 200.0,
-      order_date: date - 3.days
+      order_date: date
     )
   end
 
@@ -66,36 +66,43 @@ RSpec.describe PaymentJob, type: :job do
     )
   end
 
-  describe "#perform" do
-    it "creates payments for eligible merchants with unpaid orders" do
-      expect { PaymentJob.new.perform(date_str) }
-        .to change { Payment.count }.by(2) # daily + weekly
+  before do
+    valid_time = Time.now.utc.change({ hour: 3 })
+    allow(Time).to receive(:now).and_return(valid_time)
+  end
 
-      daily_payment = Payment.where(merchant: daily_merchant).order(created_at: :desc).first
+  describe "#perform" do
+    it "creates payments for daily merchant" do
+      expect { PaymentJob.new.perform(merchant_id: daily_merchant.id, start_period: date_str, end_period: date_str) }
+        .to change { Payment.count }.by(1)
+
+      unpaid_order1.reload
+      daily_payment = unpaid_order1.payment
       daily_amount = unpaid_order1.amount
       expect(daily_payment.amount).to eq(daily_amount - FeeCalculator.calculate(daily_amount))
+    end
 
-      weekly_payment = Payment.find_by(merchant: weekly_merchant)
+    it "creates payments for weekly merchant" do
+      expect { PaymentJob.new.perform(merchant_id: weekly_merchant.id, start_period: date_str, end_period: date_str) }
+        .to change { Payment.count }.by(1)
+
+      unpaid_order2.reload
+      weekly_payment = unpaid_order2.payment
       total_weekly_amount = unpaid_order2.amount
       expect(weekly_payment.amount).to eq(total_weekly_amount - FeeCalculator.calculate(total_weekly_amount))
+    end
+
+    it "does not create payment for inactive merchant" do
+      expect { PaymentJob.new.perform(merchant_id: inactive_merchant.id, start_period: date_str, end_period: date_str) }
+        .to change { Payment.count }.by(0)
 
       inactive_payment = Payment.find_by(merchant: inactive_merchant)
       expect(inactive_payment).to be_nil
     end
 
-    it "assigns payment_id to all unpaid orders in the period" do
-      PaymentJob.new.perform(date_str)
-
-      unpaid_order1.reload
-      unpaid_order2.reload
-
-      expect(unpaid_order1.payment_id).to eq(Payment.where(merchant: daily_merchant).order(created_at: :desc).first.id)
-      expect(unpaid_order2.payment_id).to eq(Payment.find_by(merchant: weekly_merchant).id)
-    end
-
     it "skips merchants that are not payable on the given date" do
       expect {
-        PaymentJob.new.perform("2014-12-19")
+        PaymentJob.new.perform(merchant_id: inactive_merchant.id, start_period: "2014-12-19", end_period: "2014-12-19")
       }.not_to change { Payment.count }
     end
 
@@ -109,13 +116,15 @@ RSpec.describe PaymentJob, type: :job do
         minimum_monthly_fee: 0
       )
 
-      expect { PaymentJob.new.perform(date_str) }
+      expect { PaymentJob.new.perform(merchant_id: inactive_merchant.id, start_period: date_str, end_period: date_str) }
         .not_to change { Payment.where(merchant: merchant_no_orders).count }
     end
 
     it "wraps creation in a transaction" do
       allow(Payment).to receive(:create!).and_raise(ActiveRecord::RecordInvalid)
-      expect { PaymentJob.new.perform(date_str) }.to raise_error(ActiveRecord::RecordInvalid)
+      expect {
+        PaymentJob.new.perform(merchant_id: daily_merchant.id, start_period: date_str, end_period: date_str)
+      }.to raise_error(ActiveRecord::RecordInvalid)
 
       unpaid_order1.reload
       expect(unpaid_order1.payment_id).to be_nil

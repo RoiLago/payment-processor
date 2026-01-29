@@ -1,5 +1,13 @@
 # payment-processor
 
+This is the code for sequra-backend-challenge
+
+## Followup
+For the next task, we should implement a way to process refunds.
+An order can have none or many refunds, up to the import of the order, so we should add a new table for refunds and 
+update the payment_job so we process all the orders and refunds, regardless if the order is paid or unpaid, so the 
+disbursement takes the refund amounts into the calculation
+
 ## How to set up and run your solution.
 This zip contains prefilled data, but if you want to start from scratch you need to do the following:
 ```
@@ -55,7 +63,6 @@ rake orders:import CSV=path/to/orders.csv
 
 ## Assumptions
 - It is assumed that orders are always provided through a csv and not a controller
-- New orders will only arrive in the form of .csv files
 
 ## Areas you would improve given more time
 - PostgreSQL instead of SQlite
@@ -63,9 +70,10 @@ rake orders:import CSV=path/to/orders.csv
 - Adding two crons to actually run the daily and monthly jobs
 - Logging, alerts and metrics
 - Create a controller to add new orders
+- Rename payments to disbursements
 
 For scaling, we want to update both jobs so, instead of processing directly through the cron, the cron creates a new job
-per merchant and per date, so we can have multiple workers processing them concurrently. The current code 
+per merchant and per date, so we can have multiple workers processing them concurrently. The current code is 
 acceptable for the current scale
 
 ### Payment job improvement

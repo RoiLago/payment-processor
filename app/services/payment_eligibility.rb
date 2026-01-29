@@ -7,6 +7,9 @@ class PaymentEligibility
   end
 
   def payable?
+    # This should trigger a retry instead of cancelling the job
+    return false unless (Time.now.utc.hour > 0) && (Time.now.utc.hour <= 8)
+
     strategy&.payable? || false
   end
 
